@@ -1,0 +1,14 @@
+﻿[Unit]
+Description=Elang Sensor Monitoring Service
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/ramakrishna-college-interns/elang/opt/sensor-monitor
+ExecStart=/usr/bin/python3 -u /home/pi/ramakrishna-college-interns/elang/opt/sensor-monitor/monitor.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
