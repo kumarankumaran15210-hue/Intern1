@@ -1,36 +1,23 @@
-# Embedded Linux & Sensor Monitoring Internship (`Intern1`)
+## File & Folder Descriptions
 
-Embedded Linux, Python, and Embedded C projects built for the **Raspberry Pi 4 (`BCM2711`)** during internship training—progressing from standalone sensor scripts and register-level Memory-Mapped I/O (`MMIO`) C programs to `systemd` background daemons and multithreaded CSV loggers.
+### Folders
+- **`01-systemd-sensor-monitor/`** — Contains the background `systemd` daemon setup for continuous smoke (`GPIO22`) and rain (`GPIO27`) monitoring using `gpioget`. Includes `monitor.py`, the `elang-sensor-monitor.service` unit file (with automatic restart and boot recovery), and the `sensor-ctl.sh` management script for checking service status and viewing `journalctl` logs.
+- **`02-multithreaded-csv-logger/`** — Houses the concurrent Python logger (`multithread_monitor.py`) that polls `MQ2_Gas` (`GPIO22`) and `Raindrop` (`GPIO27`) in separate threads every second and records timestamps and event counts to `sensor_log.csv` with clean console output and graceful shutdown handling.
+- **`smoke & raindrop/`** — Combined multi-sensor project integrating smoke and raindrop detection for simultaneous real-time monitoring.
 
-## Repository Contents
+### C & Compiled Binary
+- **`smoke_pinaddress.c`** — Low-level embedded C source code demonstrating direct memory-mapped GPIO register access on the Raspberry Pi 4 via `/dev/mem` to read smoke sensor input.
+- **`smoke_pinaddress`** — Compiled ARM64 executable built from `smoke_pinaddress.c` (requires `sudo` to run due to `/dev/mem` access).
 
-| Folder / File | Purpose |
-| :--- | :--- |
-| **`01-systemd-sensor-monitor/`** | Linux `systemd` background service (`monitor.py`, `elang-sensor-monitor.service`, `sensor-ctl.sh`) that continuously polls the MQ-2 smoke sensor (`GPIO 22`) and raindrop sensor (`GPIO 27`) via `libgpiod` (`gpioget`) with auto-boot and crash recovery. |
-| **`02-multithreaded-csv-logger/`** | Object-oriented multithreaded Python logger (`multithread_monitor.py`) running independent worker threads per sensor (`MQ2GasSensor`, `RaindropSensor`) with thread-safe CSV event logging (`sensor_log.csv`). |
-| **`smoke & raindrop/`** | Early combined sensor test scripts verifying simultaneous smoke and raindrop detection. |
-| **`gassensor.py`** | Standalone Python script for reading digital alerts from the MQ-2 gas/smoke sensor. |
-| **`pirsensor.py`** | Standalone Python script for monitoring an HC-SR501 PIR motion sensor over digital GPIO. |
-| **`rainwater.py`** | Standalone Python script for polling the MH-RD raindrop sensor module (`LM393` comparator digital output). |
-| **`smoke_pinaddress.c`** | Embedded C program using direct `/dev/mem` `mmap()` register access at Raspberry Pi 4 base address `0xFE200000` (`GPFSEL`, `GPPUPPDN`, `GPLEV0`) without high-level GPIO libraries. |
-| **`smoke_pinaddress`** | Cross-compiled ARM64 (`aarch64`) Linux executable built from `smoke_pinaddress.c` for Raspberry Pi 4. |
+### Python OOP Sensor Scripts
+- **`sensor_monitor- Abstraction.py`** — Demonstrates the OOP **Abstraction** pillar by hiding low-level Raspberry Pi GPIO handling behind clean, reusable sensor interfaces.
+- **`sensor_monitor - Inheritance & Polymorphism.py`** — Demonstrates **Inheritance** and **Polymorphism** using `gpiozero` with a base `InputSensor` class inherited by `RainSensor` and `MotionSensor`, providing unified `read()` and `cleanup()` methods.
 
-## Hardware Pin Summary (Raspberry Pi 4 `BCM2711`)
+### Standalone Python Sensor Scripts
+- **`pirsensor.py`** — Standalone script to test and read motion detection triggers from the PIR motion sensor.
+- **`rainwater.py`** — Standalone script to detect wet/dry states from the MH-RD raindrop sensor via its digital output (`DO`) pin without an external ADC.
+- **`gassensor.py`** — Standalone script to monitor digital smoke/gas threshold alerts from the MQ-2 gas sensor.
 
-* **MQ-2 Gas / Smoke Sensor (`DO`):** `GPIO 17` / `GPIO 22` / `GPIO 26` (Active-LOW, 3.3V divider protected)
-* **Raindrop Sensor (`MH-RD` `DO`):** `GPIO 17` / `GPIO 27` (Active-LOW)
-* **PIR Motion Sensor (`OUT`):** `GPIO 27` (Active-HIGH)
-
-## Quick Run Commands
-
-```bash
-# 1. Start and check the systemd background monitor
-sudo cp 01-systemd-sensor-monitor/elang-sensor-monitor.service /etc/systemd/system/
-sudo systemctl enable --now elang-sensor-monitor.service
-./01-systemd-sensor-monitor/sensor-ctl.sh status
-
-# 2. Run the multithreaded CSV sensor logger
-python3 02-multithreaded-csv-logger/multithread_monitor.py
-
-# 3. Run the direct register-address C binary
-chmod +x smoke_pinaddress && sudo ./smoke_pinaddress
+### Repository Configuration
+- **`README.md`** — Project documentation covering hardware setup, repository structure, and usage instructions.
+- **`.gitignore`** — Specifies temporary files, compiled artifacts, logs, or cache files excluded from Git version control.
