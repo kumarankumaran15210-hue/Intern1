@@ -1,0 +1,91 @@
+from gpiozero import DigitalInputDevice, LED
+from time import sleep
+
+class RainSensor:
+    def __init__(self, pin):
+        self.sensor = DigitalInputDevice(
+            pin, pull_up=True, active_state=None
+        )
+
+    def read(self):
+        return self.sensor.is_active
+
+    def cleanup(self):
+        self.sensor.close()
+
+
+class MotionSensor:
+    def __init__(self, pin):
+        self.sensor = DigitalInputDevice(
+            pin, pull_up=False, active_state=None
+        )
+
+    def read(self):
+        return self.sensor.is_active
+
+    def cleanup(self):
+        self.sensor.close()
+
+
+class Alert:
+    def __init__(self, pin):
+        self.led = LED(pin)
+
+    def blink(self):
+        self.led.blink(0.2,0.2, background=True)
+
+    def turn_on(self):
+        self.led.on()
+
+    def turn_off(self):
+        self.led.off()
+
+    def cleanup(self):
+        self.led.close()
+
+
+class SentinelController:
+    def __init__(self, rain, motion, actuator):
+        self.rain = rain
+        self.motion = motion
+        self.actuator = actuator
+
+    def run_cycle(self):
+        rain_status = self.rain.read()
+        motion_status = self.motion.read()
+
+        if motion_status:
+            print("INTRUDER ALERT! Motion detected.")
+            self.actuator.turn_on()
+
+        elif rain_status:
+            print("WEATHER ALERT! Bring in the laundry!")
+            self.actuator.blink()
+
+        else:
+            print("System Normal. No alerts.")
+            self.actuator.turn_off()
+
+    def cleanup(self):
+        self.rain.cleanup()
+        self.motion.cleanup()
+        self.actuator.cleanup()
+
+
+rain = RainSensor(27)
+motion = MotionSensor(22)
+led = Alert(26)
+
+controller = SentinelController(rain, motion, led)
+
+try:
+    while True:
+        controller.run_cycle()
+        sleep(1)
+
+except KeyboardInterrupt:
+    print("Monitoring stopped.")
+
+finally:
+    controller.cleanup()
+    print("GPIO cleanup completed.")
