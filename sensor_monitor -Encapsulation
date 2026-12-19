@@ -1,0 +1,63 @@
+from gpiozero import DigitalInputDevice
+from time import sleep
+
+
+class RainSensor:
+
+    def __init__(self, pin):
+
+        self.__device = DigitalInputDevice(
+            pin,
+            pull_up=True,
+            active_state=None
+        )
+
+        self.__rain_count = 0
+        self.__previous_state = False
+        self.__status = False
+
+    def __read(self):
+
+        current_state = self.__device.is_active
+
+        if current_state and not self.__previous_state:
+            self.__rain_count += 1
+
+        self.__previous_state = current_state
+        self.__status = current_state
+
+        return current_state
+
+    def __rain_count_value(self):
+        return self.__rain_count
+
+    def __cleanup(self):
+        self.__device.close()
+
+
+rain = RainSensor(27)
+
+try:
+
+    while True:
+
+        status = rain._RainSensor__read()
+
+        if status:
+            print("Rain Detected!")
+        else:
+            print("Dry")
+
+        print("Current Status:", rain._RainSensor__status)
+        print("Rain Detection Count:", rain._RainSensor__rain_count_value())
+
+        print("-------------------------")
+
+        sleep(1)
+
+except KeyboardInterrupt:
+    print("\nMonitoring stopped")
+
+finally:
+    rain._RainSensor__cleanup()
+    print("GPIO Cleanup Completed")
